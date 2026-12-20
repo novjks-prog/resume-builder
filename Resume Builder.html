@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Конструктор резюме</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,system-ui,sans-serif; -webkit-tap-highlight-color:transparent; }
+body { background:#e9eef3; display:flex; justify-content:center; align-items:center; min-height:100vh; padding:30px 20px; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); transition:background .25s; }
+.app { max-width:1400px; width:100%; display:flex; flex-wrap:wrap; gap:30px; background:#fff; border-radius:32px; box-shadow:0 25px 50px -12px rgba(0,0,0,.25); padding:30px; transition:background .25s,box-shadow .25s; }
+.constructor { flex:1 1 380px; background:#f8fafd; border-radius:24px; padding:28px 24px; border:1px solid #d9e2ec; transition:background .25s,border-color .25s; }
+.constructor h2 { font-size:1.6rem; font-weight:600; color:#1e293b; margin-bottom:24px; display:flex; align-items:center; gap:10px; transition:color .25s; }
+.constructor h2::before { content:"✎"; background:#2563eb; color:#fff; font-size:1.2rem; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; }
+
+.top-bar { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap; position:relative; }
+.theme-switch { display:inline-flex; background:#eef2f7; border:1px solid #d9e2ec; border-radius:10px; padding:3px; gap:2px; transition:background .25s,border-color .25s; }
+.theme-switch button { border:none; background:transparent; padding:5px 12px; border-radius:7px; font-size:.78rem; font-weight:600; color:#64748b; cursor:pointer; transition:.15s; display:inline-flex; align-items:center; gap:5px; }
+.theme-switch button:hover { color:#1e293b; }
+.theme-switch button.active { background:#2563eb; color:#fff; box-shadow:0 2px 6px rgba(37,99,235,.3); }
+
+/* Кнопка выбора языка */
+.lang-picker { position:relative; }
+.lang-btn { display:inline-flex; align-items:center; gap:6px; background:#eef2f7; border:1px solid #d9e2ec; border-radius:10px; padding:7px 12px; font-size:.78rem; font-weight:600; color:#334155; cursor:pointer; transition:.15s; }
+.lang-btn:hover { background:#e2e8f0; }
+.lang-btn .arrow { font-size:.6rem; opacity:.7; transition:transform .2s; }
+.lang-picker.open .lang-btn .arrow { transform:rotate(180deg); }
+.lang-menu { position:absolute; right:0; top:calc(100% + 6px); background:#fff; border:1px solid #d9e2ec; border-radius:14px; box-shadow:0 15px 35px -10px rgba(0,0,0,.25); padding:6px; min-width:190px; display:none; z-index:50; }
+.lang-picker.open .lang-menu { display:block; }
+.lang-menu button { display:flex; align-items:center; gap:10px; width:100%; border:none; background:transparent; padding:9px 12px; border-radius:9px; font-size:.85rem; font-weight:500; color:#1e293b; cursor:pointer; text-align:left; transition:.12s; }
+.lang-menu button:hover { background:#f1f5f9; }
+.lang-menu button.active { background:#eff6ff; color:#1d4ed8; font-weight:600; }
+.lang-menu button .flag { font-size:1rem; }
+
+.template-picker { margin-bottom:22px; }
+.template-picker > label, .form-group label { display:block; font-size:.85rem; font-weight:500; color:#334155; margin-bottom:6px; letter-spacing:.3px; text-transform:uppercase; opacity:.8; transition:color .25s; }
+.template-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.template-btn { border:2px solid #d1d9e6; background:#fff; border-radius:12px; padding:6px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.62rem; font-weight:600; color:#475569; line-height:1.1; transition:.15s; }
+.template-btn .swatch { width:100%; height:32px; border-radius:7px; display:flex; overflow:hidden; border:1px solid #e2e8f0; }
+.template-btn .swatch i { flex:1; display:block; }
+.template-btn:hover { border-color:#94a3b8; }
+.template-btn.active { border-color:#2563eb; background:#eff6ff; color:#1d4ed8; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+
+.form-group { margin-bottom:20px; }
+.form-group input, .form-group textarea, .form-group select { width:100%; padding:12px 16px; border:1.5px solid #d1d9e6; border-radius:14px; font-size:.95rem; background:#fff; outline:none; color:#0f172a; transition:background .25s,border-color .25s,color .25s; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color:#2563eb; box-shadow:0 0 0 4px rgba(37,99,235,.1); }
+.form-group textarea { min-height:100px; resize:vertical; }
+.form-group select { cursor:pointer; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>"); background-repeat:no-repeat; background-position:right 14px center; padding-right:40px; }
+.row-2 { display:flex; gap:15px; }
+.row-2 .form-group { flex:1; }
+
+.field-header { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; }
+.field-header label { margin-bottom:0 !important; }
+.btn-clear-block { background:transparent; border:1px solid #fecaca; color:#dc2626; font-size:.7rem; font-weight:600; padding:3px 9px; border-radius:8px; cursor:pointer; transition:.15s; white-space:nowrap; line-height:1.3; }
+.btn-clear-block:hover { background:#fef2f2; border-color:#fca5a5; }
+.btn-clear-block:active { transform:translateY(1px); }
+
+.exp-list { display:flex; flex-direction:column; gap:14px; }
+.exp-card { background:#fff; border:1.5px solid #d9e2ec; border-radius:16px; padding:14px; position:relative; transition:background .25s,border-color .25s; }
+.exp-card .exp-card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; }
+.exp-card .exp-card-num { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:#64748b; }
+.exp-card .btn-remove-exp { background:transparent; border:1px solid #fecaca; color:#dc2626; font-size:.7rem; font-weight:600; padding:3px 9px; border-radius:8px; cursor:pointer; transition:.15s; white-space:nowrap; }
+.exp-card .btn-remove-exp:hover { background:#fef2f2; border-color:#fca5a5; }
+.exp-card .exp-field { margin-bottom:10px; }
+.exp-card .exp-field:last-child { margin-bottom:0; }
+.exp-card .exp-field label { display:block; font-size:.7rem; font-weight:600; color:#475569; margin-bottom:4px; text-transform:uppercase; letter-spacing:.3px; }
+.exp-card .exp-field input, .exp-card .exp-field textarea { padding:9px 12px; font-size:.9rem; border-radius:10px; }
+.exp-card .exp-field textarea { min-height:80px; }
+
+.btn-add-exp { width:100%; background:#eff6ff; color:#1d4ed8; border:1.5px dashed #93c5fd; padding:11px 14px; border-radius:12px; font-size:.9rem; font-weight:600; cursor:pointer; margin-top:12px; transition:.15s; }
+.btn-add-exp:hover { background:#dbeafe; border-color:#60a5fa; }
+
+.resume .exp-item { margin-bottom:16px; }
+.resume .exp-item:last-child { margin-bottom:0; }
+.resume .exp-head { font-weight:600; color:#0f172a; margin-bottom:4px; font-size:.95rem; line-height:1.4; word-break:break-word; }
+.resume .exp-duties-label { font-size:.8rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:.6px; margin-bottom:3px; }
+.resume .exp-duties { font-size:.93rem; line-height:1.6; color:#334155; white-space:pre-wrap; word-break:break-word; }
+.tpl-1 .exp-head { color:#0f172a; }
+.tpl-1 .exp-duties { color:#334155; }
+.tpl-1 .exp-duties-label { color:#64748b; }
+.tpl-2 .exp-head { color:#0f172a; }
+.tpl-2 .exp-duties-label { color:#64748b; }
+.tpl-3 .exp-duties-label { color:#64748b; }
+.tpl-4 .exp-duties-label { color:#64748b; }
+
+.photo-uploader { display:flex; align-items:center; gap:16px; background:#fff; border:1.5px dashed #b9c7da; border-radius:16px; padding:14px; transition:background .25s,border-color .25s; }
+.photo-thumb { width:72px; height:72px; border-radius:50%; background:#eef2f6; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; border:2px solid #e2e8f0; }
+.photo-thumb img { width:100%; height:100%; object-fit:cover; }
+.photo-thumb .placeholder-icon { font-size:1.8rem; color:#94a3b8; }
+.photo-actions { flex:1; display:flex; flex-direction:column; gap:8px; }
+.photo-actions .btn-file { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#2563eb; color:#fff; border:none; padding:10px 14px; border-radius:12px; font-size:.9rem; font-weight:500; cursor:pointer; width:fit-content; }
+.photo-actions .btn-remove-photo { background:transparent; color:#dc2626; border:1px solid #fecaca; padding:8px 14px; border-radius:12px; font-size:.85rem; font-weight:500; cursor:pointer; width:fit-content; display:inline-block; }
+.photo-actions .btn-remove-photo[disabled] { opacity:.45; cursor:not-allowed; border-color:#e5e7eb; color:#9ca3af; }
+.photo-hint { font-size:.75rem; color:#94a3b8; }
+#photoInput { display:none; }
+
+.btn-pdf { width:100%; background:#1e293b; color:#fff; border:none; padding:16px 20px; font-size:1.1rem; font-weight:600; border-radius:18px; cursor:pointer; margin-top:10px; }
+.btn-pdf:hover { background:#0f172a; }
+.btn-pdf-hint { font-size:.75rem; color:#64748b; text-align:center; margin-top:8px; }
+
+.btn-clear { width:100%; background:#fff; color:#dc2626; border:1.5px solid #fecaca; padding:12px 18px; font-size:.95rem; font-weight:600; border-radius:16px; cursor:pointer; margin-top:10px; transition:.15s; }
+.btn-clear:hover { background:#fef2f2; border-color:#fca5a5; }
+.btn-clear:active { transform:translateY(1px); }
+
+.btn-thanks { width:100%; background:linear-gradient(135deg,#f59e0b,#ef4444); color:#fff; border:none; padding:14px 18px; font-size:1rem; font-weight:600; border-radius:16px; cursor:pointer; margin-top:10px; transition:.15s; display:flex; align-items:center; justify-content:center; gap:8px; }
+.btn-thanks:hover { filter:brightness(1.05); }
+.btn-thanks:active { transform:translateY(1px); }
+
+.modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,.6); display:none; align-items:center; justify-content:center; z-index:1000; padding:20px; }
+.modal-overlay.open { display:flex; }
+.modal { background:#fff; border-radius:24px; max-width:420px; width:100%; padding:24px; box-shadow:0 25px 50px -12px rgba(0,0,0,.4); position:relative; text-align:center; max-height:90vh; overflow-y:auto; transition:background .25s; }
+.modal h3 { font-size:1.3rem; font-weight:700; color:#1e293b; margin-bottom:6px; }
+.modal p { font-size:.9rem; color:#64748b; margin-bottom:18px; }
+.modal .donate-links { display:flex; flex-direction:column; gap:10px; margin-bottom:8px; }
+.modal .donate-link { display:flex; align-items:center; justify-content:center; gap:8px; padding:12px 16px; border-radius:14px; text-decoration:none; font-weight:600; font-size:.92rem; transition:.15s; word-break:break-all; cursor:pointer; }
+.modal .donate-link.dl { background:#eff6ff; color:#1d4ed8; border:1.5px solid #bfdbfe; }
+.modal .donate-link.dl:hover { background:#dbeafe; }
+.modal .donate-link.da { background:#fef2f2; color:#dc2626; border:1.5px solid #fecaca; }
+.modal .donate-link.da:hover { background:#fee2e2; }
+.modal .modal-close { position:absolute; top:12px; right:12px; background:#f1f5f9; border:none; width:34px; height:34px; border-radius:50%; font-size:1.1rem; cursor:pointer; color:#64748b; display:flex; align-items:center; justify-content:center; }
+.modal .modal-close:hover { background:#e2e8f0; color:#0f172a; }
+
+.preview { flex:1 1 500px; background:#fff; border-radius:24px; padding:20px; border:1px solid #e2e8f0; display:flex; flex-direction:column; transition:background .25s,border-color .25s; }
+.preview-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; padding:0 10px; }
+.preview-header span { font-size:.85rem; font-weight:500; color:#64748b; text-transform:uppercase; letter-spacing:1px; }
+.preview-header .current-template { color:#2563eb; font-weight:600; }
+.resume-scroll { flex:1; overflow-y:auto; max-height:700px; border-radius:16px; }
+
+.resume { background:#fff; border-radius:16px; box-shadow:0 8px 30px rgba(0,0,0,.08); border:1px solid #eef2f6; color:#0b1c2e; min-height:400px; overflow:hidden; }
+.resume .empty-placeholder { color:#94a3b8; font-style:italic; }
+.resume .main-text { font-size:.94rem; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
+.resume .photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.resume .skill-tag { font-size:.78rem; font-weight:500; }
+
+.tpl-1 { display:flex; }
+.tpl-1 .sidebar { width:34%; background:#0f172a; color:#f1f5f9; padding:28px 22px; display:flex; flex-direction:column; gap:22px; min-width:0; }
+.tpl-1 .photo { width:120px; height:120px; border-radius:50%; overflow:hidden; margin:0 auto; border:3px solid #38bdf8; background:#334155; display:flex; align-items:center; justify-content:center; }
+.tpl-1 .photo .no-photo { font-size:2.6rem; color:#64748b; }
+.tpl-1 .side-block { min-width:0; }
+.tpl-1 .side-block h4 { font-size:.78rem; text-transform:uppercase; letter-spacing:1.5px; color:#38bdf8; margin-bottom:10px; font-weight:600; }
+.tpl-1 .contacts { display:flex; flex-direction:column; gap:10px; font-size:.88rem; color:#e2e8f0; }
+.tpl-1 .contacts span { display:flex; gap:8px; word-break:break-word; }
+.tpl-1 .contacts i { font-style:normal; color:#38bdf8; }
+.tpl-1 .skills { display:flex; flex-wrap:wrap; gap:8px; }
+.tpl-1 .skill-tag { background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.35); color:#e0f2fe; padding:5px 11px; border-radius:20px; }
+.tpl-1 .main { flex:1; padding:32px 30px; display:flex; flex-direction:column; gap:26px; min-width:0; }
+.tpl-1 .name { font-size:2.2rem; font-weight:700; color:#0f172a; line-height:1.15; margin-bottom:8px; }
+.tpl-1 .job { display:inline-block; font-size:1rem; font-weight:600; color:#0369a1; background:#e0f2fe; padding:7px 16px; border-radius:30px; }
+.tpl-1 .section h3 { font-size:.95rem; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:#1e293b; margin-bottom:12px; }
+.tpl-1 .main-text { color:#334155; }
+.tpl-1 .personal-grid { display:flex; flex-direction:column; gap:10px; font-size:.86rem; color:#e2e8f0; min-width:0; }
+.tpl-1 .personal-grid span { display:block; line-height:1.35; word-break:break-word; overflow-wrap:anywhere; min-width:0; }
+.tpl-1 .personal-grid i { font-style:normal; color:#38bdf8; display:block; font-size:.72rem; text-transform:uppercase; letter-spacing:.6px; margin-bottom:2px; }
+
+.tpl-2 { padding:36px 38px; }
+.tpl-2 .header { display:flex; align-items:center; gap:24px; padding-bottom:22px; border-bottom:3px solid #1e3a8a; margin-bottom:26px; }
+.tpl-2 .photo { width:100px; height:100px; border-radius:12px; overflow:hidden; flex-shrink:0; border:3px solid #1e3a8a; background:#eef2f6; display:flex; align-items:center; justify-content:center; }
+.tpl-2 .photo .no-photo { font-size:2.2rem; color:#94a3b8; }
+.tpl-2 .name { font-size:2.1rem; font-weight:700; color:#1e3a8a; margin-bottom:6px; }
+.tpl-2 .job { font-size:1.05rem; font-weight:500; color:#475569; }
+.tpl-2 .contacts { display:flex; flex-wrap:wrap; gap:16px; font-size:.9rem; color:#334155; margin-bottom:24px; background:#f8fafc; padding:14px 18px; border-radius:10px; }
+.tpl-2 .contacts span { display:flex; gap:6px; }
+.tpl-2 .contacts i { font-style:normal; color:#1e3a8a; }
+.tpl-2 .section { margin-bottom:22px; }
+.tpl-2 .section h3 { font-size:1rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#1e3a8a; margin-bottom:10px; padding-bottom:5px; border-bottom:2px solid #dbeafe; }
+.tpl-2 .skills { display:flex; flex-wrap:wrap; gap:8px; }
+.tpl-2 .skill-tag { background:#dbeafe; color:#1e3a8a; padding:5px 12px; border-radius:6px; }
+
+.tpl-3 .header { background:linear-gradient(120deg,#7c3aed,#db2777); color:#fff; padding:36px 36px 30px; display:flex; align-items:center; gap:26px; }
+.tpl-3 .photo { width:110px; height:110px; border-radius:50%; overflow:hidden; flex-shrink:0; border:4px solid rgba(255,255,255,.8); background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; }
+.tpl-3 .photo .no-photo { font-size:2.4rem; color:rgba(255,255,255,.8); }
+.tpl-3 .name { font-size:2.2rem; font-weight:700; margin-bottom:4px; line-height:1.15; }
+.tpl-3 .job { font-size:1.05rem; opacity:.9; }
+.tpl-3 .body { padding:30px 36px 36px; }
+.tpl-3 .contacts { display:flex; flex-wrap:wrap; gap:14px; font-size:.88rem; color:#374151; margin-bottom:26px; }
+.tpl-3 .contacts span { display:flex; gap:6px; background:#fdf2f8; padding:7px 14px; border-radius:20px; }
+.tpl-3 .contacts i { font-style:normal; color:#db2777; }
+.tpl-3 .section { margin-bottom:24px; }
+.tpl-3 .section h3 { font-size:1rem; font-weight:700; color:#7c3aed; margin-bottom:10px; }
+.tpl-3 .skills { display:flex; flex-wrap:wrap; gap:8px; }
+.tpl-3 .skill-tag { background:#ede9fe; color:#7c3aed; padding:6px 14px; border-radius:20px; }
+
+.tpl-4 { padding:40px 44px; }
+.tpl-4 .header { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:30px; }
+.tpl-4 .name { font-size:2.5rem; font-weight:300; letter-spacing:-.5px; color:#111827; line-height:1.1; margin-bottom:6px; }
+.tpl-4 .job { font-size:1.05rem; color:#6b7280; letter-spacing:2px; text-transform:uppercase; }
+.tpl-4 .photo { width:90px; height:90px; border-radius:50%; overflow:hidden; flex-shrink:0; background:#f3f4f6; display:flex; align-items:center; justify-content:center; }
+.tpl-4 .photo .no-photo { font-size:2rem; color:#9ca3af; }
+.tpl-4 .contacts { display:flex; flex-wrap:wrap; gap:20px; font-size:.88rem; color:#4b5563; margin-bottom:30px; }
+.tpl-4 .contacts span { display:flex; gap:6px; }
+.tpl-4 .contacts i { font-style:normal; color:#111827; font-weight:600; }
+.tpl-4 .section { margin-bottom:26px; }
+.tpl-4 .section h3 { font-size:.82rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#111827; margin-bottom:12px; }
+.tpl-4 .skills { display:flex; flex-wrap:wrap; gap:6px; }
+.tpl-4 .skill-tag { color:#374151; padding:3px 10px; border:1px solid #d1d5db; border-radius:20px; }
+
+.tpl-5 { padding:44px 48px; background:#fff; }
+.tpl-5 .header { display:flex; align-items:center; gap:28px; padding-bottom:26px; border-bottom:2px solid #d1fae5; margin-bottom:30px; }
+.tpl-5 .photo { width:110px; height:130px; border-radius:16px; overflow:hidden; flex-shrink:0; border:3px solid #10b981; background:#ecfdf5; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(16,185,129,.18); }
+.tpl-5 .photo .no-photo { font-size:2.4rem; color:#6ee7b7; }
+.tpl-5 .name { font-size:2.2rem; font-weight:700; color:#064e3b; line-height:1.12; margin-bottom:6px; letter-spacing:-.3px; }
+.tpl-5 .job { font-size:1.02rem; font-weight:500; color:#059669; letter-spacing:.4px; }
+.tpl-5 .contacts { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:30px; }
+.tpl-5 .contacts span { display:flex; align-items:center; gap:7px; font-size:.86rem; color:#065f46; background:#ecfdf5; padding:8px 14px; border-radius:10px; border:1px solid #d1fae5; }
+.tpl-5 .contacts i { font-style:normal; }
+.tpl-5 .section { margin-bottom:26px; }
+.tpl-5 .section h3 { font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:1.8px; color:#059669; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #d1fae5; }
+.tpl-5 .main-text { color:#374151; }
+.tpl-5 .exp-head { color:#064e3b; }
+.tpl-5 .exp-duties { color:#4b5563; }
+.tpl-5 .exp-duties-label { color:#059669; }
+.tpl-5 .skills { display:flex; flex-wrap:wrap; gap:8px; }
+.tpl-5 .skill-tag { background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:6px 14px; border-radius:8px; }
+.tpl-5 .personal-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 20px; font-size:.88rem; color:#374151; }
+.tpl-5 .personal-grid span { display:flex; gap:6px; }
+.tpl-5 .personal-grid i { font-style:normal; color:#059669; font-weight:600; }
+
+.tpl-6 { background:#fff; }
+.tpl-6 .header { background:#334155; color:#f8fafc; padding:32px 36px; display:flex; align-items:center; gap:26px; }
+.tpl-6 .photo { width:104px; height:124px; border-radius:12px; overflow:hidden; flex-shrink:0; border:3px solid #94a3b8; background:#475569; display:flex; align-items:center; justify-content:center; }
+.tpl-6 .photo .no-photo { font-size:2.3rem; color:#cbd5e1; }
+.tpl-6 .name { font-size:2.15rem; font-weight:700; line-height:1.12; margin-bottom:6px; letter-spacing:-.2px; }
+.tpl-6 .job { font-size:1.02rem; color:#cbd5e1; letter-spacing:.5px; }
+.tpl-6 .body { padding:32px 36px 40px; }
+.tpl-6 .contacts { display:flex; flex-wrap:wrap; gap:14px; font-size:.86rem; color:#334155; margin-bottom:28px; padding-bottom:22px; border-bottom:1px solid #e2e8f0; }
+.tpl-6 .contacts span { display:flex; gap:6px; }
+.tpl-6 .contacts i { font-style:normal; color:#334155; font-weight:600; }
+.tpl-6 .section { margin-bottom:24px; }
+.tpl-6 .section h3 { font-size:.82rem; font-weight:700; text-transform:uppercase; letter-spacing:1.6px; color:#334155; margin-bottom:12px; }
+.tpl-6 .main-text { color:#475569; }
+.tpl-6 .exp-head { color:#1e293b; }
+.tpl-6 .exp-duties { color:#475569; }
+.tpl-6 .exp-duties-label { color:#64748b; }
+.tpl-6 .skills { display:flex; flex-wrap:wrap; gap:7px; }
+.tpl-6 .skill-tag { background:#f1f5f9; color:#334155; padding:5px 12px; border-radius:6px; font-weight:600; }
+.tpl-6 .personal-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px 18px; font-size:.88rem; color:#475569; }
+.tpl-6 .personal-grid span { display:flex; gap:6px; }
+.tpl-6 .personal-grid i { font-style:normal; color:#334155; font-weight:600; }
+
+.tpl-7 { display:flex; }
+.tpl-7 .sidebar { width:36%; background:#78350f; color:#fef3c7; padding:32px 24px; display:flex; flex-direction:column; gap:24px; min-width:0; }
+.tpl-7 .photo { width:100%; max-width:150px; aspect-ratio:4/5; height:auto; border-radius:14px; overflow:hidden; margin:0 auto; border:3px solid #fbbf24; background:#92400e; display:flex; align-items:center; justify-content:center; }
+.tpl-7 .photo .no-photo { font-size:2.4rem; color:#fcd34d; }
+.tpl-7 .side-block { min-width:0; }
+.tpl-7 .side-block h4 { font-size:.74rem; text-transform:uppercase; letter-spacing:1.6px; color:#fbbf24; margin-bottom:10px; font-weight:700; }
+.tpl-7 .contacts { display:flex; flex-direction:column; gap:10px; font-size:.86rem; color:#fef3c7; }
+.tpl-7 .contacts span { display:flex; gap:8px; word-break:break-word; }
+.tpl-7 .contacts i { font-style:normal; color:#fbbf24; }
+.tpl-7 .skills { display:flex; flex-wrap:wrap; gap:7px; }
+.tpl-7 .skill-tag { background:rgba(251,191,36,.15); border:1px solid rgba(251,191,36,.4); color:#fef3c7; padding:5px 11px; border-radius:8px; }
+.tpl-7 .personal-grid { display:flex; flex-direction:column; gap:10px; font-size:.84rem; color:#fef3c7; }
+.tpl-7 .personal-grid span { display:block; line-height:1.35; word-break:break-word; }
+.tpl-7 .personal-grid i { font-style:normal; color:#fbbf24; display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.6px; margin-bottom:2px; }
+.tpl-7 .main { flex:1; padding:36px 34px; display:flex; flex-direction:column; gap:26px; min-width:0; background:#fffbeb; }
+.tpl-7 .name { font-size:2.15rem; font-weight:700; color:#78350f; line-height:1.12; margin-bottom:8px; letter-spacing:-.2px; }
+.tpl-7 .job { display:inline-block; font-size:.98rem; font-weight:600; color:#92400e; background:#fef3c7; padding:7px 16px; border-radius:10px; border:1px solid #fde68a; }
+.tpl-7 .section h3 { font-size:.82rem; font-weight:700; text-transform:uppercase; letter-spacing:1.6px; color:#92400e; margin-bottom:12px; padding-bottom:6px; border-bottom:1px solid #fde68a; }
+.tpl-7 .main-text { color:#57534e; }
+.tpl-7 .exp-head { color:#78350f; }
+.tpl-7 .exp-duties { color:#57534e; }
+.tpl-7 .exp-duties-label { color:#92400e; }
+
+.tpl-8 { padding:46px 50px; background:#fff; }
+.tpl-8 .header { display:flex; align-items:center; gap:30px; padding-bottom:24px; border-bottom:2px solid #111827; margin-bottom:30px; }
+.tpl-8 .photo { width:100px; height:125px; border-radius:6px; overflow:hidden; flex-shrink:0; border:2px solid #111827; background:#f3f4f6; display:flex; align-items:center; justify-content:center; }
+.tpl-8 .photo .no-photo { font-size:2.2rem; color:#9ca3af; }
+.tpl-8 .name { font-size:2.35rem; font-weight:800; color:#111827; line-height:1.08; margin-bottom:6px; letter-spacing:-.6px; }
+.tpl-8 .job { font-size:1rem; color:#4b5563; letter-spacing:3px; text-transform:uppercase; }
+.tpl-8 .contacts { display:flex; flex-wrap:wrap; gap:18px; font-size:.86rem; color:#374151; margin-bottom:32px; }
+.tpl-8 .contacts span { display:flex; gap:6px; }
+.tpl-8 .contacts i { font-style:normal; color:#111827; font-weight:700; }
+.tpl-8 .section { margin-bottom:28px; }
+.tpl-8 .section h3 { font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:2.4px; color:#111827; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #d1d5db; }
+.tpl-8 .main-text { color:#374151; }
+.tpl-8 .exp-head { color:#111827; }
+.tpl-8 .exp-duties { color:#4b5563; }
+.tpl-8 .exp-duties-label { color:#111827; }
+.tpl-8 .skills { display:flex; flex-wrap:wrap; gap:6px; }
+.tpl-8 .skill-tag { color:#111827; padding:4px 12px; border:1px solid #111827; border-radius:6px; background:#fff; }
+.tpl-8 .personal-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 20px; font-size:.88rem; color:#374151; }
+.tpl-8 .personal-grid span { display:flex; gap:6px; }
+.tpl-8 .personal-grid i { font-style:normal; color:#111827; font-weight:700; }
+
+.personal-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; font-size:.9rem; color:#334155; }
+.personal-grid span { display:flex; gap:6px; }
+.personal-grid i { font-style:normal; color:#64748b; }
+.tpl-3 .personal-grid { color:#374151; }
+.tpl-3 .personal-grid i { color:#db2777; }
+
+/* ===== ТЁМНАЯ ТЕМА ===== */
+body.dark { background:#0b1220; }
+body.dark .app { background:#111a2b; box-shadow:0 25px 50px -12px rgba(0,0,0,.6); }
+body.dark .constructor { background:#0f172a; border-color:#1e293b; }
+body.dark .constructor h2 { color:#e2e8f0; }
+body.dark .theme-switch { background:#1e293b; border-color:#334155; }
+body.dark .theme-switch button { color:#94a3b8; }
+body.dark .theme-switch button:hover { color:#e2e8f0; }
+body.dark .theme-switch button.active { background:#3b82f6; color:#fff; }
+body.dark .lang-btn { background:#1e293b; border-color:#334155; color:#cbd5e1; }
+body.dark .lang-btn:hover { background:#334155; }
+body.dark .lang-menu { background:#1e293b; border-color:#334155; }
+body.dark .lang-menu button { color:#cbd5e1; }
+body.dark .lang-menu button:hover { background:#334155; }
+body.dark .lang-menu button.active { background:#1e3a8a; color:#bfdbfe; }
+body.dark .template-picker > label,
+body.dark .form-group label { color:#cbd5e1; }
+body.dark .template-btn { background:#1e293b; border-color:#334155; color:#cbd5e1; }
+body.dark .template-btn:hover { border-color:#64748b; }
+body.dark .template-btn.active { background:#1e3a8a; border-color:#3b82f6; color:#bfdbfe; box-shadow:0 0 0 3px rgba(59,130,246,.25); }
+body.dark .template-btn .swatch { border-color:#334155; }
+body.dark .form-group input,
+body.dark .form-group textarea,
+body.dark .form-group select { background:#1e293b; border-color:#334155; color:#e2e8f0; }
+body.dark .form-group input::placeholder,
+body.dark .form-group textarea::placeholder { color:#64748b; }
+body.dark .form-group input:focus,
+body.dark .form-group textarea:focus,
+body.dark .form-group select:focus { border-color:#3b82f6; box-shadow:0 0 0 4px rgba(59,130,246,.2); }
+body.dark .photo-uploader { background:#1e293b; border-color:#334155; }
+body.dark .photo-thumb { background:#0f172a; border-color:#334155; }
+body.dark .photo-hint { color:#64748b; }
+body.dark .exp-card { background:#1e293b; border-color:#334155; }
+body.dark .exp-card .exp-card-num { color:#94a3b8; }
+body.dark .exp-card .exp-field label { color:#cbd5e1; }
+body.dark .exp-card .exp-field input,
+body.dark .exp-card .exp-field textarea { background:#0f172a; border-color:#334155; color:#e2e8f0; }
+body.dark .exp-card .exp-field input::placeholder,
+body.dark .exp-card .exp-field textarea::placeholder { color:#64748b; }
+body.dark .btn-add-exp { background:#1e3a8a; color:#bfdbfe; border-color:#3b82f6; }
+body.dark .btn-add-exp:hover { background:#1e40af; border-color:#60a5fa; }
+body.dark .btn-clear { background:#1e293b; border-color:#7f1d1d; color:#fca5a5; }
+body.dark .btn-clear:hover { background:#7f1d1d; border-color:#ef4444; }
+body.dark .btn-pdf-hint { color:#94a3b8; }
+body.dark .preview { background:#0f172a; border-color:#1e293b; }
+body.dark .preview-header span { color:#94a3b8; }
+body.dark .preview-header .current-template { color:#60a5fa; }
+body.dark .modal { background:#1e293b; }
+body.dark .modal h3 { color:#e2e8f0; }
+body.dark .modal p { color:#94a3b8; }
+body.dark .modal .modal-close { background:#334155; color:#cbd5e1; }
+body.dark .modal .modal-close:hover { background:#475569; color:#fff; }
+
+@media (max-width:900px) { 
+  body { padding:12px; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+  .app { padding:16px; gap:16px; border-radius:20px; } 
+  .constructor, .preview { flex:1 1 100%; } 
+  .constructor { padding:20px 16px; border-radius:18px; }
+  .constructor h2 { font-size:1.3rem; margin-bottom:16px; }
+  .preview { padding:14px; border-radius:18px; }
+  .resume-scroll { max-height:none; }
+  .btn-pdf { padding:16px; font-size:1rem; }
+  input, textarea, select { font-size:16px !important; }
+}
+@media (max-width:480px) { 
+  .row-2 { flex-direction:column; gap:0; } 
+  .template-grid { grid-template-columns:repeat(2,1fr); } 
+  .personal-grid { grid-template-columns:1fr; } 
+  .photo-uploader { flex-direction:column; align-items:flex-start; }
+  .photo-thumb { width:64px; height:64px; }
+  .lang-menu { right:auto; left:0; }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 8mm; }
+  html, body { background:#fff !important; margin:0 !important; padding:0 !important; display:block !important; min-height:0 !important; }
+  .app { display:block !important; padding:0 !important; margin:0 !important; box-shadow:none !important; border-radius:0 !important; max-width:none !important; gap:0 !important; }
+  .constructor { display:none !important; }
+  .preview { display:block !important; padding:0 !important; border:none !important; border-radius:0 !important; background:#fff !important; }
+  .preview-header { display:none !important; }
+  .resume-scroll { overflow:visible !important; max-height:none !important; border-radius:0 !important; }
+  .resume { box-shadow:none !important; border:none !important; border-radius:0 !important; overflow:visible !important; min-height:0 !important; width:100% !important; }
+  .resume .section { break-inside: auto; page-break-inside: auto; }
+  .resume .section h3 { break-after: avoid; page-break-after: avoid; }
+  .resume .main-text { break-inside: auto; page-break-inside: auto; }
+  .resume .skills { display:block !important; }
+  .resume .skills .skill-tag { display:inline-block !important; margin:0 6px 6px 0; break-inside: avoid; }
+  .resume .personal-grid span { break-inside: avoid; page-break-inside: avoid; }
+  .resume .contacts span { break-inside: avoid; page-break-inside: avoid; }
+  .resume .photo { break-inside: avoid; page-break-inside: avoid; }
+  .resume .header { break-inside: avoid; page-break-inside: avoid; }
+  .resume .exp-head { break-after: avoid; page-break-after: avoid; }
+  .resume .exp-duties-label { break-after: avoid; page-break-after: avoid; }
+  .resume .exp-duties { break-inside: auto; page-break-inside: auto; }
+  .tpl-1 { display:flex !important; }
+  .tpl-7 { display:flex !important; }
+  .tpl-1 .sidebar { background:#0f172a !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .tpl-7 .sidebar { background:#78350f !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .tpl-6 .header { background:#334155 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .tpl-3 .header { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+  .modal-overlay { display:none !important; }
+  .lang-picker { display:none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="constructor">
+    <div class="top-bar">
+      <div class="lang-picker" id="langPicker">
+        <button type="button" class="lang-btn" id="langBtn">
+          <span id="langBtnFlag">🇷🇺</span>
+          <span id="langBtnLabel">Русский</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="lang-menu" id="langMenu"></div>
+      </div>
+      <div class="theme-switch" id="themeSwitch">
+        <button type="button" data-theme="light" class="active">☀️ Светлая</button>
+        <button type="button" data-theme="dark">🌙 Тёмная</button>
+      </div>
+    </div>
+
+    <h2 data-i18n="appTitle">Конструктор резюме</h2>
+
+    <div class="template-picker">
+      <label data-i18n="templateLabel">🎨 Шаблон</label>
+      <div class="template-grid" id="templateGrid"></div>
+    </div>
+
+    <div class="form-group">
+      <label data-i18n="photoLabel">📷 Фото</label>
+      <div class="photo-uploader">
+        <div class="photo-thumb" id="photoThumb"><span class="placeholder-icon">👤</span></div>
+        <div class="photo-actions">
+          <button type="button" class="btn-file" id="choosePhotoBtn" data-i18n="choosePhoto">Выбрать фото</button>
+          <button type="button" class="btn-remove-photo" id="removePhotoBtn" disabled data-i18n="removePhoto">Удалить фото</button>
+          <span class="photo-hint" data-i18n="photoHint">JPG, PNG · до 5 МБ</span>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" capture="user">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label data-i18n="fullNameLabel">👤 ФИО</label>
+      <input type="text" id="fullName" data-i18n-placeholder="fullNamePh" placeholder="Иванов Иван Иванович">
+    </div>
+
+    <div class="form-group">
+      <label data-i18n="jobTitleLabel">💼 Желаемая должность</label>
+      <input type="text" id="jobTitle" data-i18n-placeholder="jobTitlePh" placeholder="Офис-менеджер">
+    </div>
+
+    <div class="form-group">
+      <label data-i18n="contactsLabel">📞 Контакты</label>
+      <div class="row-2">
+        <div class="form-group" style="margin-bottom:0">
+          <input type="email" id="email" data-i18n-placeholder="emailPh" placeholder="Email">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <input type="tel" id="phone" data-i18n-placeholder="phonePh" placeholder="Телефон">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label data-i18n="cityLabel">📍 Город</label>
+      <input type="text" id="city" data-i18n-placeholder="cityPh" placeholder="Город">
+    </div>
+
+    <div class="form-group">
+      <label data-i18n="personalLabel">🪪 Личная информация</label>
+      <div class="row-2" style="margin-bottom:0">
+        <div class="form-group" style="margin-bottom:0">
+          <input type="text" id="citizenship" data-i18n-placeholder="citizenshipPh" placeholder="Гражданство">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <input type="date" id="birthDate" data-i18n-placeholder="birthDatePh" placeholder="Дата рождения">
+        </div>
+      </div>
+      <div class="row-2" style="margin-top:12px; margin-bottom:0">
+        <div class="form-group" style="margin-bottom:0">
+          <select id="gender">
+            <option value="" data-i18n="genderPh">Пол</option>
+            <option value="Мужской" data-i18n="genderMale">Мужской</option>
+            <option value="Женский" data-i18n="genderFemale">Женский</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <input type="text" id="marital" data-i18n-placeholder="maritalPh" placeholder="Семейное положение">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:12px; margin-bottom:0">
+        <input type="text" id="educationLevel" data-i18n-placeholder="educationLevelPh" placeholder="Образование (уровень)">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="field-header">
+        <label data-i18n="expLabel">📝 Опыт работы</label>
+        <button type="button" class="btn-clear-block" data-clear="experience" data-i18n="clearBtn">✕ Очистить</button>
+      </div>
+      <div class="exp-list" id="expList"></div>
+      <button type="button" class="btn-add-exp" id="addExp" data-i18n="addExpBtn">＋ Добавить место работы</button>
+    </div>
+
+    <div class="form-group">
+      <div class="field-header">
+        <label data-i18n="eduLabel">🎓 Образование</label>
+        <button type="button" class="btn-clear-block" data-clear="education" data-i18n="clearBtn">✕ Очистить</button>
+      </div>
+      <div class="exp-list" id="eduList"></div>
+      <button type="button" class="btn-add-exp" id="addEdu" data-i18n="addEduBtn">＋ Добавить место обучения</button>
+    </div>
+
+    <div class="form-group">
+      <div class="field-header">
+        <label data-i18n="courseLabel">📚 Курсы и дополнительное образование</label>
+        <button type="button" class="btn-clear-block" data-clear="courses" data-i18n="clearBtn">✕ Очистить</button>
+      </div>
+      <div class="exp-list" id="courseList"></div>
+      <button type="button" class="btn-add-exp" id="addCourse" data-i18n="addCourseBtn">＋ Добавить курс</button>
+    </div>
+
+    <div class="form-group">
+      <div class="field-header">
+        <label data-i18n="skillsLabel">🛠 Профессиональные навыки (через запятую)</label>
+        <button type="button" class="btn-clear-block" data-clear="skills" data-i18n="clearBtn">✕ Очистить</button>
+      </div>
+      <textarea id="skills" data-i18n-placeholder="skillsPh" placeholder="Навык 1, Навык 2, Навык 3..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <div class="field-header">
+        <label data-i18n="qualitiesLabel">🌟 Личные качества</label>
+        <button type="button" class="btn-clear-block" data-clear="qualities" data-i18n="clearBtn">✕ Очистить</button>
+      </div>
+      <textarea id="qualities" data-i18n-placeholder="qualitiesPh" placeholder="Ответственность, пунктуальность, коммуникабельность..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <div class="field-header">
+        <label data-i18n="extraLabel">➕ Дополнительная информация</label>
+        <button type="button" class="btn-clear-block" data-clear="extra" data-i18n="clearBtn">✕ Очистить</button>
+      </div>
+      <textarea id="extra" data-i18n-placeholder="extraPh" placeholder="Водительские права, готовность к командировкам..."></textarea>
+    </div>
+
+    <button class="btn-pdf" id="downloadPDF" data-i18n="downloadBtn">📄 Сохранить в PDF</button>
+    <div class="btn-pdf-hint" data-i18n="downloadHint">Откроется окно печати → выберите «Сохранить как PDF»</div>
+
+    <button class="btn-clear" id="clearForm" data-i18n="clearFormBtn">🗑 Очистить форму</button>
+
+    <button class="btn-thanks" id="openThanks" data-i18n="thanksBtn">🙏 Поблагодарить</button>
+  </div>
+
+  <div class="preview">
+    <div class="preview-header">
+      <span data-i18n="previewLabel">Предпросмотр</span>
+      <span class="current-template" id="currentTemplateName">Modern Dark</span>
+    </div>
+    <div class="resume-scroll"><div class="resume" id="resumePreview"></div></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="thanksModal">
+  <div class="modal">
+    <button class="modal-close" id="closeThanks" aria-label="Закрыть">✕</button>
+    <h3 data-i18n="thanksTitle">🙏 Спасибо за поддержку!</h3>
+    <p data-i18n="thanksText">Если вам пригодился конструктор — можете поблагодарить автора</p>
+    <div class="donate-links">
+      <a class="donate-link dl" href="https://dalink.to/rick_and_morty_" data-url="https://dalink.to/rick_and_morty_">💙 dalink.to/rick_and_morty_</a>
+      <a class="donate-link da" href="https://www.donationalerts.com/r/rick_and_morty_" data-url="https://www.donationalerts.com/r/rick_and_morty_">❤️ donationalerts.com/r/rick_and_morty_</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var fullNameInput = document.getElementById('fullName');
+  var jobTitleInput = document.getElementById('jobTitle');
+  var emailInput = document.getElementById('email');
+  var phoneInput = document.getElementById('phone');
+  var cityInput = document.getElementById('city');
+  var citizenshipInput = document.getElementById('citizenship');
+  var birthDateInput = document.getElementById('birthDate');
+  var genderInput = document.getElementById('gender');
+  var maritalInput = document.getElementById('marital');
+  var educationLevelInput = document.getElementById('educationLevel');
+  var skillsInput = document.getElementById('skills');
+  var qualitiesInput = document.getElementById('qualities');
+  var extraInput = document.getElementById('extra');
+
+  var resumePreview = document.getElementById('resumePreview');
+  var currentTemplateName = document.getElementById('currentTemplateName');
+  var templateGrid = document.getElementById('templateGrid');
+  var downloadBtn = document.getElementById('downloadPDF');
+  var clearBtn = document.getElementById('clearForm');
+
+  var photoInput = document.getElementById('photoInput');
+  var choosePhotoBtn = document.getElementById('choosePhotoBtn');
+  var removePhotoBtn = document.getElementById('removePhotoBtn');
+  var photoThumb = document.getElementById('photoThumb');
+
+  var expList = document.getElementById('expList');
+  var addExpBtn = document.getElementById('addExp');
+
+  var eduList = document.getElementById('eduList');
+  var addEduBtn = document.getElementById('addEdu');
+
+  var courseList = document.getElementById('courseList');
+  var addCourseBtn = document.getElementById('addCourse');
+
+  var openThanksBtn = document.getElementById('openThanks');
+  var closeThanksBtn = document.getElementById('closeThanks');
+  var thanksModal = document.getElementById('thanksModal');
+
+  var themeSwitch = document.getElementById('themeSwitch');
+  var langPicker = document.getElementById('langPicker');
+  var langBtn = document.getElementById('langBtn');
+  var langMenu = document.getElementById('langMenu');
+  var langBtnFlag = document.getElementById('langBtnFlag');
+  var langBtnLabel = document.getElementById('langBtnLabel');
+
+  var photoDataUrl = null;
+  var currentTemplate = 1;
+  var currentLang = 'ru';
+
+  var experiences = [];
+  var educations = [];
+  var courses = [];
+
+  var fixedInputs = [
+    fullNameInput, jobTitleInput, emailInput, phoneInput, cityInput,
+    citizenshipInput, birthDateInput, genderInput, maritalInput, educationLevelInput,
+    skillsInput, qualitiesInput, extraInput
+  ];
+
+  var TEMPLATES = [
+    { id:1, name:'Modern Dark',   sw:['#0f172a','#38bdf8','#334155'] },
+    { id:2, name:'Classic Blue',  sw:['#1e3a8a','#dbeafe','#ffffff'] },
+    { id:3, name:'Gradient Wave', sw:['#7c3aed','#db2777','#ede9fe'] },
+    { id:4, name:'Minimal Mono',  sw:['#111827','#f3f4f6','#d1d5db'] },
+    { id:5, name:'Emerald Clean', sw:['#10b981','#ecfdf5','#064e3b'] },
+    { id:6, name:'Slate Card',    sw:['#334155','#94a3b8','#f1f5f9'] },
+    { id:7, name:'Amber Sidebar', sw:['#78350f','#fbbf24','#fef3c7'] },
+    { id:8, name:'Mono Line',     sw:['#111827','#d1d5db','#ffffff'] }
+  ];
+
+  var LANGS = [
+    { code:'ru', label:'Русский',   flag:'🇷🇺' },
+    { code:'en', label:'English',   flag:'🇬🇧' },
+    { code:'de', label:'Deutsch',   flag:'🇩🇪' },
+    { code:'fr', label:'Français',  flag:'🇫🇷' },
+    { code:'zh', label:'中文（简体）', flag:'🇨🇳' },
+    { code:'tr', label:'Türkçe',    flag:'🇹🇷' },
+    { code:'es', label:'Español',   flag:'🇪🇸' }
+  ];
+
+  var I18N = {
+    ru: {
+      appTitle: 'Конструктор резюме', templateLabel: '🎨 Шаблон', photoLabel: '📷 Фото',
+      choosePhoto: 'Выбрать фото', removePhoto: 'Удалить фото', photoHint: 'JPG, PNG · до 5 МБ',
+      fullNameLabel: '👤 ФИО', fullNamePh: 'Иванов Иван Иванович',
+      jobTitleLabel: '💼 Желаемая должность', jobTitlePh: 'Офис-менеджер',
+      contactsLabel: '📞 Контакты', emailPh: 'Email', phonePh: 'Телефон',
+      cityLabel: '📍 Город', cityPh: 'Город', personalLabel: '🪪 Личная информация',
+      citizenshipPh: 'Гражданство', birthDatePh: 'Дата рождения', genderPh: 'Пол',
+      genderMale: 'Мужской', genderFemale: 'Женский', maritalPh: 'Семейное положение',
+      educationLevelPh: 'Образование (уровень)', expLabel: '📝 Опыт работы', clearBtn: '✕ Очистить',
+      addExpBtn: '＋ Добавить место работы', eduLabel: '🎓 Образование', addEduBtn: '＋ Добавить место обучения',
+      courseLabel: '📚 Курсы и дополнительное образование', addCourseBtn: '＋ Добавить курс',
+      skillsLabel: '🛠 Профессиональные навыки (через запятую)', skillsPh: 'Навык 1, Навык 2, Навык 3...',
+      qualitiesLabel: '🌟 Личные качества', qualitiesPh: 'Ответственность, пунктуальность, коммуникабельность...',
+      extraLabel: '➕ Дополнительная информация', extraPh: 'Водительские права, готовность к командировкам...',
+      downloadBtn: '📄 Сохранить в PDF', downloadHint: 'Откроется окно печати → выберите «Сохранить как PDF»',
+      clearFormBtn: '🗑 Очистить форму', thanksBtn: '🙏 Поблагодарить', previewLabel: 'Предпросмотр',
+      thanksTitle: '🙏 Спасибо за поддержку!', thanksText: 'Если вам пригодился конструктор — можете поблагодарить автора',
+      closeAria: 'Закрыть', jobPlaceNum: 'Место работы ', removePlace: '✕ Удалить место',
+      jobFieldLabel: 'Должность и компания', jobFieldPh: 'Например: укажите место работы',
+      dutiesLabel: 'Обязанности', dutiesPh: '- Обязанность 1\n- Обязанность 2\n- Обязанность 3',
+      eduPlaceNum: 'Место обучения ', eduFieldLabel: 'Учебное заведение', eduFieldPh: 'Например: МГУ им. М. В. Ломоносова',
+      eduDetailsLabel: 'Специальность / детали', eduDetailsPh: 'Факультет, специальность, год окончания...',
+      courseNum: 'Курс ', removeCourse: '✕ Удалить курс', courseNameLabel: 'Название курса',
+      courseNamePh: 'Например: Курс по Excel для продвинутых', courseDetailsLabel: 'Учебное заведение / детали',
+      courseDetailsPh: 'Учебный центр, год окончания...', secContacts: 'Контакты', secPersonal: 'Личная информация',
+      secSkills: 'Навыки', secExp: 'Опыт работы', secEdu: 'Образование', secCourses: 'Курсы и дополнительное образование',
+      secQualities: 'Личные качества', secExtra: 'Дополнительная информация', notFilled: 'Не заполнено',
+      yourName: 'Ваше имя', dutiesPreview: 'Обязанности:',
+      months: ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
+      alertImage: 'Выберите изображение.', alertMax: 'Максимум 5 МБ.', confirmClear: 'Очистить все поля формы и удалить фото?'
+    },
+    en: {
+      appTitle: 'Resume Builder', templateLabel: '🎨 Template', photoLabel: '📷 Photo',
+      choosePhoto: 'Choose photo', removePhoto: 'Remove photo', photoHint: 'JPG, PNG · up to 5 MB',
+      fullNameLabel: '👤 Full name', fullNamePh: 'John Smith',
+      jobTitleLabel: '💼 Desired position', jobTitlePh: 'Office manager',
+      contactsLabel: '📞 Contacts', emailPh: 'Email', phonePh: 'Phone',
+      cityLabel: '📍 City', cityPh: 'City', personalLabel: '🪪 Personal info',
+      citizenshipPh: 'Citizenship', birthDatePh: 'Date of birth', genderPh: 'Gender',
+      genderMale: 'Male', genderFemale: 'Female', maritalPh: 'Marital status',
+      educationLevelPh: 'Education (level)', expLabel: '📝 Work experience', clearBtn: '✕ Clear',
+      addExpBtn: '＋ Add workplace', eduLabel: '🎓 Education', addEduBtn: '＋ Add education',
+      courseLabel: '📚 Courses & additional education', addCourseBtn: '＋ Add course',
+      skillsLabel: '🛠 Professional skills (comma separated)', skillsPh: 'Skill 1, Skill 2, Skill 3...',
+      qualitiesLabel: '🌟 Personal qualities', qualitiesPh: 'Responsibility, punctuality, communication...',
+      extraLabel: '➕ Additional info', extraPh: 'Driver license, ready for business trips...',
+      downloadBtn: '📄 Save as PDF', downloadHint: 'Print dialog opens → choose “Save as PDF”',
+      clearFormBtn: '🗑 Clear form', thanksBtn: '🙏 Say thanks', previewLabel: 'Preview',
+      thanksTitle: '🙏 Thanks for your support!', thanksText: 'If this builder helped you — you can thank the author',
+      closeAria: 'Close', jobPlaceNum: 'Workplace ', removePlace: '✕ Remove',
+      jobFieldLabel: 'Position & company', jobFieldPh: 'e.g. specify workplace',
+      dutiesLabel: 'Responsibilities', dutiesPh: '- Responsibility 1\n- Responsibility 2\n- Responsibility 3',
+      eduPlaceNum: 'Education ', eduFieldLabel: 'Institution', eduFieldPh: 'e.g. Lomonosov Moscow State University',
+      eduDetailsLabel: 'Major / details', eduDetailsPh: 'Faculty, major, graduation year...',
+      courseNum: 'Course ', removeCourse: '✕ Remove course', courseNameLabel: 'Course name',
+      courseNamePh: 'e.g. Advanced Excel course', courseDetailsLabel: 'Institution / details',
+      courseDetailsPh: 'Training center, graduation year...', secContacts: 'Contacts', secPersonal: 'Personal info',
+      secSkills: 'Skills', secExp: 'Work experience', secEdu: 'Education', secCourses: 'Courses & additional education',
+      secQualities: 'Personal qualities', secExtra: 'Additional info', notFilled: 'Not filled',
+      yourName: 'Your name', dutiesPreview: 'Responsibilities:',
+      months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+      alertImage: 'Choose an image.', alertMax: 'Max 5 MB.', confirmClear: 'Clear all fields and remove photo?'
+    },
+    de: {
+      appTitle: 'Lebenslauf-Generator', templateLabel: '🎨 Vorlage', photoLabel: '📷 Foto',
+      choosePhoto: 'Foto wählen', removePhoto: 'Foto entfernen', photoHint: 'JPG, PNG · bis 5 MB',
+      fullNameLabel: '👤 Vollständiger Name', fullNamePh: 'Max Mustermann',
+      jobTitleLabel: '💼 Wunschposition', jobTitlePh: 'Büromanager',
+      contactsLabel: '📞 Kontakte', emailPh: 'E-Mail', phonePh: 'Telefon',
+      cityLabel: '📍 Stadt', cityPh: 'Stadt', personalLabel: '🪪 Persönliche Daten',
+      citizenshipPh: 'Staatsangehörigkeit', birthDatePh: 'Geburtsdatum', genderPh: 'Geschlecht',
+      genderMale: 'Männlich', genderFemale: 'Weiblich', maritalPh: 'Familienstand',
+      educationLevelPh: 'Bildung (Niveau)', expLabel: '📝 Berufserfahrung', clearBtn: '✕ Leeren',
+      addExpBtn: '＋ Arbeitsstelle hinzufügen', eduLabel: '🎓 Ausbildung', addEduBtn: '＋ Ausbildung hinzufügen',
+      courseLabel: '📚 Kurse & Weiterbildung', addCourseBtn: '＋ Kurs hinzufügen',
+      skillsLabel: '🛠 Fachkenntnisse (durch Komma)', skillsPh: 'Fähigkeit 1, Fähigkeit 2, Fähigkeit 3...',
+      qualitiesLabel: '🌟 Persönliche Eigenschaften', qualitiesPh: 'Verantwortung, Pünktlichkeit, Kommunikation...',
+      extraLabel: '➕ Zusätzliche Informationen', extraPh: 'Führerschein, Reisebereitschaft...',
+      downloadBtn: '📄 Als PDF speichern', downloadHint: 'Druckdialog öffnet → „Als PDF speichern“ wählen',
+      clearFormBtn: '🗑 Formular leeren', thanksBtn: '🙏 Danke sagen', previewLabel: 'Vorschau',
+      thanksTitle: '🙏 Danke für die Unterstützung!', thanksText: 'Wenn Ihnen dieser Generator geholfen hat — danken Sie dem Autor',
+      closeAria: 'Schließen', jobPlaceNum: 'Arbeitsstelle ', removePlace: '✕ Entfernen',
+      jobFieldLabel: 'Position & Unternehmen', jobFieldPh: 'z.B. Arbeitsstelle angeben',
+      dutiesLabel: 'Aufgaben', dutiesPh: '- Aufgabe 1\n- Aufgabe 2\n- Aufgabe 3',
+      eduPlaceNum: 'Ausbildung ', eduFieldLabel: 'Bildungseinrichtung', eduFieldPh: 'z.B. Universität',
+      eduDetailsLabel: 'Fach / Details', eduDetailsPh: 'Fakultät, Fach, Abschlussjahr...',
+      courseNum: 'Kurs ', removeCourse: '✕ Kurs entfernen', courseNameLabel: 'Kursname',
+      courseNamePh: 'z.B. Excel-Kurs', courseDetailsLabel: 'Einrichtung / Details',
+      courseDetailsPh: 'Schulungszentrum, Abschlussjahr...', secContacts: 'Kontakte', secPersonal: 'Persönliche Daten',
+      secSkills: 'Fähigkeiten', secExp: 'Berufserfahrung', secEdu: 'Ausbildung', secCourses: 'Kurse & Weiterbildung',
+      secQualities: 'Persönliche Eigenschaften', secExtra: 'Zusätzliche Informationen', notFilled: 'Nicht ausgefüllt',
+      yourName: 'Ihr Name', dutiesPreview: 'Aufgaben:',
+      months: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+      alertImage: 'Bild auswählen.', alertMax: 'Max 5 MB.', confirmClear: 'Alle Felder leeren und Foto entfernen?'
+    },
+    fr: {
+      appTitle: 'Générateur de CV', templateLabel: '🎨 Modèle', photoLabel: '📷 Photo',
+      choosePhoto: 'Choisir une photo', removePhoto: 'Supprimer la photo', photoHint: 'JPG, PNG · jusqu’à 5 Mo',
+      fullNameLabel: '👤 Nom complet', fullNamePh: 'Jean Dupont',
+      jobTitleLabel: '💼 Poste souhaité', jobTitlePh: 'Gestionnaire de bureau',
+      contactsLabel: '📞 Contacts', emailPh: 'E-mail', phonePh: 'Téléphone',
+      cityLabel: '📍 Ville', cityPh: 'Ville', personalLabel: '🪪 Informations personnelles',
+      citizenshipPh: 'Nationalité', birthDatePh: 'Date de naissance', genderPh: 'Sexe',
+      genderMale: 'Homme', genderFemale: 'Femme', maritalPh: 'Situation familiale',
+      educationLevelPh: 'Éducation (niveau)', expLabel: '📝 Expérience professionnelle', clearBtn: '✕ Effacer',
+      addExpBtn: '＋ Ajouter un lieu de travail', eduLabel: '🎓 Formation', addEduBtn: '＋ Ajouter une formation',
+      courseLabel: '📚 Cours & formation continue', addCourseBtn: '＋ Ajouter un cours',
+      skillsLabel: '🛠 Compétences (séparées par des virgules)', skillsPh: 'Compétence 1, Compétence 2...',
+      qualitiesLabel: '🌟 Qualités personnelles', qualitiesPh: 'Responsabilité, ponctualité, communication...',
+      extraLabel: '➕ Informations supplémentaires', extraPh: 'Permis de conduire, mobilité...',
+      downloadBtn: '📄 Enregistrer en PDF', downloadHint: 'La boîte d’impression s’ouvre → choisissez « Enregistrer en PDF »',
+      clearFormBtn: '🗑 Effacer le formulaire', thanksBtn: '🙏 Remercier', previewLabel: 'Aperçu',
+      thanksTitle: '🙏 Merci pour votre soutien !', thanksText: 'Si ce générateur vous a aidé — remerciez l’auteur',
+      closeAria: 'Fermer', jobPlaceNum: 'Lieu de travail ', removePlace: '✕ Supprimer',
+      jobFieldLabel: 'Poste & entreprise', jobFieldPh: 'ex. indiquez le lieu de travail',
+      dutiesLabel: 'Responsabilités', dutiesPh: '- Responsabilité 1\n- Responsabilité 2\n- Responsabilité 3',
+      eduPlaceNum: 'Formation ', eduFieldLabel: 'Établissement', eduFieldPh: 'ex. Université',
+      eduDetailsLabel: 'Spécialité / détails', eduDetailsPh: 'Faculté, spécialité, année d’obtention...',
+      courseNum: 'Cours ', removeCourse: '✕ Supprimer le cours', courseNameLabel: 'Nom du cours',
+      courseNamePh: 'ex. Cours Excel avancé', courseDetailsLabel: 'Établissement / détails',
+      courseDetailsPh: 'Centre de formation, année...', secContacts: 'Contacts', secPersonal: 'Informations personnelles',
+      secSkills: 'Compétences', secExp: 'Expérience professionnelle', secEdu: 'Formation', secCourses: 'Cours & formation continue',
+      secQualities: 'Qualités personnelles', secExtra: 'Informations supplémentaires', notFilled: 'Non rempli',
+      yourName: 'Votre nom', dutiesPreview: 'Responsabilités :',
+      months: ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],
+      alertImage: 'Choisissez une image.', alertMax: 'Max 5 Mo.', confirmClear: 'Effacer tous les champs et supprimer la photo ?'
+    },
+    zh: {
+      appTitle: '简历生成器', templateLabel: '🎨 模板', photoLabel: '📷 照片',
+      choosePhoto: '选择照片', removePhoto: '删除照片', photoHint: 'JPG, PNG · 最大 5 MB',
+      fullNameLabel: '👤 姓名', fullNamePh: '张三',
+      jobTitleLabel: '💼 期望职位', jobTitlePh: '办公室经理',
+      contactsLabel: '📞 联系方式', emailPh: '邮箱', phonePh: '电话',
+      cityLabel: '📍 城市', cityPh: '城市', personalLabel: '🪪 个人信息',
+      citizenshipPh: '国籍', birthDatePh: '出生日期', genderPh: '性别',
+      genderMale: '男', genderFemale: '女', maritalPh: '婚姻状况',
+      educationLevelPh: '教育程度', expLabel: '📝 工作经验', clearBtn: '✕ 清空',
+      addExpBtn: '＋ 添加工作经历', eduLabel: '🎓 教育背景', addEduBtn: '＋ 添加教育经历',
+      courseLabel: '📚 课程与进修', addCourseBtn: '＋ 添加课程',
+      skillsLabel: '🛠 专业技能（逗号分隔）', skillsPh: '技能 1, 技能 2, 技能 3...',
+      qualitiesLabel: '🌟 个人品质', qualitiesPh: '责任心、准时、沟通能力...',
+      extraLabel: '➕ 附加信息', extraPh: '驾照、可出差...',
+      downloadBtn: '📄 保存为 PDF', downloadHint: '将打开打印窗口 → 选择“另存为 PDF”',
+      clearFormBtn: '🗑 清空表单', thanksBtn: '🙏 感谢', previewLabel: '预览',
+      thanksTitle: '🙏 感谢支持！', thanksText: '如果这个生成器对您有帮助——可以感谢作者',
+      closeAria: '关闭', jobPlaceNum: '工作经历 ', removePlace: '✕ 删除',
+      jobFieldLabel: '职位与公司', jobFieldPh: '例如：请填写工作单位',
+      dutiesLabel: '职责', dutiesPh: '- 职责 1\n- 职责 2\n- 职责 3',
+      eduPlaceNum: '教育经历 ', eduFieldLabel: '学校', eduFieldPh: '例如：北京大学',
+      eduDetailsLabel: '专业 / 详情', eduDetailsPh: '院系、专业、毕业年份...',
+      courseNum: '课程 ', removeCourse: '✕ 删除课程', courseNameLabel: '课程名称',
+      courseNamePh: '例如：高级 Excel 课程', courseDetailsLabel: '机构 / 详情',
+      courseDetailsPh: '培训中心、毕业年份...', secContacts: '联系方式', secPersonal: '个人信息',
+      secSkills: '技能', secExp: '工作经验', secEdu: '教育背景', secCourses: '课程与进修',
+      secQualities: '个人品质', secExtra: '附加信息', notFilled: '未填写',
+      yourName: '您的姓名', dutiesPreview: '职责：',
+      months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+      alertImage: '请选择图片。', alertMax: '最大 5 MB。', confirmClear: '清空所有字段并删除照片？'
+    },
+    tr: {
+      appTitle: 'Özgeçmiş Oluşturucu', templateLabel: '🎨 Şablon', photoLabel: '📷 Fotoğraf',
+      choosePhoto: 'Fotoğraf seç', removePhoto: 'Fotoğrafı kaldır', photoHint: 'JPG, PNG · en fazla 5 MB',
+      fullNameLabel: '👤 Ad Soyad', fullNamePh: 'Ahmet Yılmaz',
+      jobTitleLabel: '💼 İstenen pozisyon', jobTitlePh: 'Ofis müdürü',
+      contactsLabel: '📞 İletişim', emailPh: 'E-posta', phonePh: 'Telefon',
+      cityLabel: '📍 Şehir', cityPh: 'Şehir', personalLabel: '🪪 Kişisel bilgiler',
+      citizenshipPh: 'Vatandaşlık', birthDatePh: 'Doğum tarihi', genderPh: 'Cinsiyet',
+      genderMale: 'Erkek', genderFemale: 'Kadın', maritalPh: 'Medeni durum',
+      educationLevelPh: 'Eğitim (seviye)', expLabel: '📝 İş deneyimi', clearBtn: '✕ Temizle',
+      addExpBtn: '＋ İş yeri ekle', eduLabel: '🎓 Eğitim', addEduBtn: '＋ Eğitim ekle',
+      courseLabel: '📚 Kurslar & ek eğitim', addCourseBtn: '＋ Kurs ekle',
+      skillsLabel: '🛠 Mesleki beceriler (virgülle)', skillsPh: 'Beceri 1, Beceri 2, Beceri 3...',
+      qualitiesLabel: '🌟 Kişisel nitelikler', qualitiesPh: 'Sorumluluk, dakiklik, iletişim...',
+      extraLabel: '➕ Ek bilgiler', extraPh: 'Sürücü belgesi, seyahat edebilirlik...',
+      downloadBtn: '📄 PDF olarak kaydet', downloadHint: 'Yazdırma penceresi açılır → “PDF olarak kaydet” seçin',
+      clearFormBtn: '🗑 Formu temizle', thanksBtn: '🙏 Teşekkür et', previewLabel: 'Önizleme',
+      thanksTitle: '🙏 Desteğiniz için teşekkürler!', thanksText: 'Bu oluşturucu işinize yaradıysa — yazarı teşekkür edebilirsiniz',
+      closeAria: 'Kapat', jobPlaceNum: 'İş yeri ', removePlace: '✕ Kaldır',
+      jobFieldLabel: 'Pozisyon & şirket', jobFieldPh: 'örn. iş yerini belirtin',
+      dutiesLabel: 'Sorumluluklar', dutiesPh: '- Sorumluluk 1\n- Sorumluluk 2\n- Sorumluluk 3',
+      eduPlaceNum: 'Eğitim ', eduFieldLabel: 'Kurum', eduFieldPh: 'örn. Üniversite',
+      eduDetailsLabel: 'Bölüm / detaylar', eduDetailsPh: 'Fakülte, bölüm, mezuniyet yılı...',
+      courseNum: 'Kurs ', removeCourse: '✕ Kursu kaldır', courseNameLabel: 'Kurs adı',
+      courseNamePh: 'örn. İleri Excel kursu', courseDetailsLabel: 'Kurum / detaylar',
+      courseDetailsPh: 'Eğitim merkezi, mezuniyet yılı...', secContacts: 'İletişim', secPersonal: 'Kişisel bilgiler',
+      secSkills: 'Beceriler', secExp: 'İş deneyimi', secEdu: 'Eğitim', secCourses: 'Kurslar & ek eğitim',
+      secQualities: 'Kişisel nitelikler', secExtra: 'Ek bilgiler', notFilled: 'Doldurulmadı',
+      yourName: 'Adınız', dutiesPreview: 'Sorumluluklar:',
+      months: ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],
+      alertImage: 'Bir resim seçin.', alertMax: 'En fazla 5 MB.', confirmClear: 'Tüm alanları temizle ve fotoğrafı kaldır?'
+    },
+    es: {
+      appTitle: 'Generador de CV', templateLabel: '🎨 Plantilla', photoLabel: '📷 Foto',
+      choosePhoto: 'Elegir foto', removePhoto: 'Quitar foto', photoHint: 'JPG, PNG · hasta 5 MB',
+      fullNameLabel: '👤 Nombre completo', fullNamePh: 'Juan Pérez',
+      jobTitleLabel: '💼 Puesto deseado', jobTitlePh: 'Gerente de oficina',
+      contactsLabel: '📞 Contactos', emailPh: 'Correo', phonePh: 'Teléfono',
+      cityLabel: '📍 Ciudad', cityPh: 'Ciudad', personalLabel: '🪪 Información personal',
+      citizenshipPh: 'Nacionalidad', birthDatePh: 'Fecha de nacimiento', genderPh: 'Género',
+      genderMale: 'Masculino', genderFemale: 'Femenino', maritalPh: 'Estado civil',
+      educationLevelPh: 'Educación (nivel)', expLabel: '📝 Experiencia laboral', clearBtn: '✕ Limpiar',
+      addExpBtn: '＋ Añadir lugar de trabajo', eduLabel: '🎓 Educación', addEduBtn: '＋ Añadir educación',
+      courseLabel: '📚 Cursos & formación adicional', addCourseBtn: '＋ Añadir curso',
+      skillsLabel: '🛠 Habilidades (separadas por coma)', skillsPh: 'Habilidad 1, Habilidad 2...',
+      qualitiesLabel: '🌟 Cualidades personales', qualitiesPh: 'Responsabilidad, puntualidad, comunicación...',
+      extraLabel: '➕ Información adicional', extraPh: 'Licencia de conducir, disponibilidad para viajar...',
+      downloadBtn: '📄 Guardar como PDF', downloadHint: 'Se abre el diálogo de impresión → elija “Guardar como PDF”',
+      clearFormBtn: '🗑 Limpiar formulario', thanksBtn: '🙏 Agradecer', previewLabel: 'Vista previa',
+      thanksTitle: '🙏 ¡Gracias por el apoyo!', thanksText: 'Si este generador te ayudó — puedes agradecer al autor',
+      closeAria: 'Cerrar', jobPlaceNum: 'Lugar de trabajo ', removePlace: '✕ Quitar',
+      jobFieldLabel: 'Puesto & empresa', jobFieldPh: 'ej. indique el lugar de trabajo',
+      dutiesLabel: 'Responsabilidades', dutiesPh: '- Responsabilidad 1\n- Responsabilidad 2\n- Responsabilidad 3',
+      eduPlaceNum: 'Educación ', eduFieldLabel: 'Institución', eduFieldPh: 'ej. Universidad',
+      eduDetailsLabel: 'Especialidad / detalles', eduDetailsPh: 'Facultad, especialidad, año de graduación...',
+      courseNum: 'Curso ', removeCourse: '✕ Quitar curso', courseNameLabel: 'Nombre del curso',
+      courseNamePh: 'ej. Curso avanzado de Excel', courseDetailsLabel: 'Institución / detalles',
+      courseDetailsPh: 'Centro de formación, año...', secContacts: 'Contactos', secPersonal: 'Información personal',
+      secSkills: 'Habilidades', secExp: 'Experiencia laboral', secEdu: 'Educación', secCourses: 'Cursos & formación adicional',
+      secQualities: 'Cualidades personales', secExtra: 'Información adicional', notFilled: 'No completado',
+      yourName: 'Su nombre', dutiesPreview: 'Responsabilidades:',
+      months: ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
+      alertImage: 'Elija una imagen.', alertMax: 'Máx 5 MB.', confirmClear: '¿Limpiar todos los campos y quitar la foto?'
+    }
+  };
+
+  function t(key){ return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ru[key] || key; }
+
+  function escapeHtml(s){
+    if (!s) return '';
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+  }
+  function parseSkills(raw){
+    if (!raw) return [];
+    return raw.split(/[,\n;]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+  }
+
+  function pluralYears(n){
+    if (currentLang === 'en') return n === 1 ? 'year' : 'years';
+    if (currentLang === 'de') return n === 1 ? 'Jahr' : 'Jahre';
+    if (currentLang === 'fr') return n === 1 ? 'an' : 'ans';
+    if (currentLang === 'zh') return '岁';
+    if (currentLang === 'tr') return n === 1 ? 'yaş' : 'yaş';
+    if (currentLang === 'es') return n === 1 ? 'año' : 'años';
+    n = Math.abs(n) % 100;
+    var n1 = n % 10;
+    if (n > 10 && n < 20) return 'лет';
+    if (n1 > 1 && n1 < 5) return 'года';
+    if (n1 === 1) return 'год';
+    return 'лет';
+  }
+
+  function formatDate(d){
+    var months = I18N[currentLang].months;
+    if (currentLang === 'en' || currentLang === 'es') {
+      return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+    }
+    if (currentLang === 'zh') {
+      return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+    }
+    return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function calcAge(birth){
+    var today = new Date();
+    var age = today.getFullYear() - birth.getFullYear();
+    var m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+    return age;
+  }
+
+  function getBirthDateFormatted(){
+    var raw = birthDateInput.value.trim();
+    if (!raw) return '';
+    var m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    var d = null;
+    if (m) d = new Date(+m[1], +m[2] - 1, +m[3]);
+    else { var parsed = new Date(raw); if (!isNaN(parsed.getTime())) d = parsed; }
+    if (!d) return raw;
+    var age = calcAge(d);
+    return formatDate(d) + ' (' + age + ' ' + pluralYears(age) + ')';
+  }
+
+  function renderExpCards(){
+    expList.innerHTML = '';
+    if (!experiences.length) experiences.push({ head: '', duties: '' });
+    experiences.forEach(function(exp, idx){
+      var card = document.createElement('div');
+      card.className = 'exp-card';
+
+      var head = document.createElement('div');
+      head.className = 'exp-card-head';
+      head.innerHTML = '<span class="exp-card-num">' + t('jobPlaceNum') + (idx + 1) + '</span>';
+
+      var removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn-remove-exp';
+      removeBtn.textContent = t('removePlace');
+      removeBtn.addEventListener('click', function(){
+        experiences.splice(idx, 1);
+        renderExpCards();
+        updatePreview();
+      });
+      head.appendChild(removeBtn);
+      card.appendChild(head);
+
+      var f1 = document.createElement('div');
+      f1.className = 'exp-field';
+      var l1 = document.createElement('label');
+      l1.textContent = t('jobFieldLabel');
+      var i1 = document.createElement('input');
+      i1.type = 'text';
+      i1.placeholder = t('jobFieldPh');
+      i1.value = exp.head;
+      i1.addEventListener('input', function(){
+        experiences[idx].head = i1.value;
+        updatePreview();
+      });
+      f1.appendChild(l1);
+      f1.appendChild(i1);
+      card.appendChild(f1);
+
+      var f2 = document.createElement('div');
+      f2.className = 'exp-field';
+      var l2 = document.createElement('label');
+      l2.textContent = t('dutiesLabel');
+      var t2 = document.createElement('textarea');
+      t2.placeholder = t('dutiesPh');
+      t2.value = exp.duties;
+      t2.addEventListener('input', function(){
+        experiences[idx].duties = t2.value;
+        updatePreview();
+      });
+      f2.appendChild(l2);
+      f2.appendChild(t2);
+      card.appendChild(f2);
+
+      expList.appendChild(card);
+    });
+  }
+
+  addExpBtn.addEventListener('click', function(){
+    experiences.push({ head: '', duties: '' });
+    renderExpCards();
+    updatePreview();
+  });
+
+  function renderEduCards(){
+    eduList.innerHTML = '';
+    if (!educations.length) educations.push({ place: '', details: '' });
+    educations.forEach(function(edu, idx){
+      var card = document.createElement('div');
+      card.className = 'exp-card';
+
+      var head = document.createElement('div');
+      head.className = 'exp-card-head';
+      head.innerHTML = '<span class="exp-card-num">' + t('eduPlaceNum') + (idx + 1) + '</span>';
+
+      var removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn-remove-exp';
+      removeBtn.textContent = t('removePlace');
+      removeBtn.addEventListener('click', function(){
+        educations.splice(idx, 1);
+        renderEduCards();
+        updatePreview();
+      });
+      head.appendChild(removeBtn);
+      card.appendChild(head);
+
+      var f1 = document.createElement('div');
+      f1.className = 'exp-field';
+      var l1 = document.createElement('label');
+      l1.textContent = t('eduFieldLabel');
+      var i1 = document.createElement('input');
+      i1.type = 'text';
+      i1.placeholder = t('eduFieldPh');
+      i1.value = edu.place;
+      i1.addEventListener('input', function(){
+        educations[idx].place = i1.value;
+        updatePreview();
+      });
+      f1.appendChild(l1);
+      f1.appendChild(i1);
+      card.appendChild(f1);
+
+      var f2 = document.createElement('div');
+      f2.className = 'exp-field';
+      var l2 = document.createElement('label');
+      l2.textContent = t('eduDetailsLabel');
+      var t2 = document.createElement('textarea');
+      t2.placeholder = t('eduDetailsPh');
+      t2.value = edu.details;
+      t2.addEventListener('input', function(){
+        educations[idx].details = t2.value;
+        updatePreview();
+      });
+      f2.appendChild(l2);
+      f2.appendChild(t2);
+      card.appendChild(f2);
+
+      eduList.appendChild(card);
+    });
+  }
+
+  addEduBtn.addEventListener('click', function(){
+    educations.push({ place: '', details: '' });
+    renderEduCards();
+    updatePreview();
+  });
+
+  function renderCourseCards(){
+    courseList.innerHTML = '';
+    if (!courses.length) courses.push({ name: '', details: '' });
+    courses.forEach(function(course, idx){
+      var card = document.createElement('div');
+      card.className = 'exp-card';
+
+      var head = document.createElement('div');
+      head.className = 'exp-card-head';
+      head.innerHTML = '<span class="exp-card-num">' + t('courseNum') + (idx + 1) + '</span>';
+
+      var removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn-remove-exp';
+      removeBtn.textContent = t('removeCourse');
+      removeBtn.addEventListener('click', function(){
+        courses.splice(idx, 1);
+        renderCourseCards();
+        updatePreview();
+      });
+      head.appendChild(removeBtn);
+      card.appendChild(head);
+
+      var f1 = document.createElement('div');
+      f1.className = 'exp-field';
+      var l1 = document.createElement('label');
+      l1.textContent = t('courseNameLabel');
+      var i1 = document.createElement('input');
+      i1.type = 'text';
+      i1.placeholder = t('courseNamePh');
+      i1.value = course.name;
+      i1.addEventListener('input', function(){
+        courses[idx].name = i1.value;
+        updatePreview();
+      });
+      f1.appendChild(l1);
+      f1.appendChild(i1);
+      card.appendChild(f1);
+
+      var f2 = document.createElement('div');
+      f2.className = 'exp-field';
+      var l2 = document.createElement('label');
+      l2.textContent = t('courseDetailsLabel');
+      var t2 = document.createElement('textarea');
+      t2.placeholder = t('courseDetailsPh');
+      t2.value = course.details;
+      t2.addEventListener('input', function(){
+        courses[idx].details = t2.value;
+        updatePreview();
+      });
+      f2.appendChild(l2);
+      f2.appendChild(t2);
+      card.appendChild(f2);
+
+      courseList.appendChild(card);
+    });
+  }
+
+  addCourseBtn.addEventListener('click', function(){
+    courses.push({ name: '', details: '' });
+    renderCourseCards();
+    updatePreview();
+  });
+
+  function getData(){
+    var fullName = fullNameInput.value.trim() || t('yourName');
+    var jobTitle = jobTitleInput.value.trim();
+    var email = emailInput.value.trim();
+    var phone = phoneInput.value.trim();
+    var city = cityInput.value.trim();
+    var citizenship = citizenshipInput.value.trim();
+    var birthDate = getBirthDateFormatted();
+    var gender = genderInput.value.trim();
+    var marital = maritalInput.value.trim();
+    var educationLevel = educationLevelInput.value.trim();
+    var skills = parseSkills(skillsInput.value.trim());
+    var qualities = qualitiesInput.value.trim();
+    var extra = extraInput.value.trim();
+
+    var expItems = experiences
+      .map(function(e){ return { head: e.head.trim(), duties: e.duties.trim() }; })
+      .filter(function(e){ return e.head || e.duties; });
+
+    var eduItems = educations
+      .map(function(e){ return { place: e.place.trim(), details: e.details.trim() }; })
+      .filter(function(e){ return e.place || e.details; });
+
+    var courseItems = courses
+      .map(function(e){ return { name: e.name.trim(), details: e.details.trim() }; })
+      .filter(function(e){ return e.name || e.details; });
+
+    var contacts = [];
+    if (phone) contacts.push({icon:'📱', text:phone});
+    if (email) contacts.push({icon:'📧', text:email});
+    if (city)  contacts.push({icon:'📍', text:city});
+
+    var personal = [];
+    if (citizenship) personal.push({label: t('citizenshipPh'), value:citizenship});
+    if (birthDate) personal.push({label: t('birthDatePh'), value:birthDate});
+    if (gender) personal.push({label: t('genderPh'), value:gender});
+    if (marital) personal.push({label: t('maritalPh'), value:marital});
+    if (educationLevel) personal.push({label: t('educationLevelPh'), value:educationLevel});
+
+    return { fullName, jobTitle, contacts, personal, expItems, eduItems, courseItems, skills, qualities, extra };
+  }
+
+  function photoBlock(){
+    if (photoDataUrl) return '<div class="photo"><img src="' + photoDataUrl + '" alt=""></div>';
+    return '<div class="photo"><span class="no-photo">👤</span></div>';
+  }
+
+  function contactsSimple(contacts){
+    if (!contacts.length) return '<span class="empty-placeholder">' + t('notFilled') + '</span>';
+    return contacts.map(function(c){
+      return '<span><i>' + c.icon + '</i> ' + escapeHtml(c.text) + '</span>';
+    }).join('');
+  }
+
+  function personalBlock(personal){
+    if (!personal.length) return '<span class="empty-placeholder">' + t('notFilled') + '</span>';
+    return '<div class="personal-grid">' + personal.map(function(p){
+      return '<span><i>' + escapeHtml(p.label) + ':</i> ' + escapeHtml(p.value) + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function skillsBlock(skills){
+    if (!skills.length) return '<span class="empty-placeholder">' + t('notFilled') + '</span>';
+    return skills.map(function(s){ return '<span class="skill-tag">' + escapeHtml(s) + '</span>'; }).join('');
+  }
+
+  function textBlock(text){
+    if (!text) return '<div class="main-text empty-placeholder">' + t('notFilled') + '</div>';
+    return '<div class="main-text">' + escapeHtml(text).replace(/\n/g,'<br>') + '</div>';
+  }
+
+  function expBlock(items){
+    if (!items.length) return '<div class="main-text empty-placeholder">' + t('notFilled') + '</div>';
+    return items.map(function(item){
+      var html = '<div class="exp-item">';
+      if (item.head) html += '<div class="exp-head">' + escapeHtml(item.head) + '</div>';
+      if (item.duties) {
+        html += '<div class="exp-duties-label">' + t('dutiesPreview') + '</div>';
+        html += '<div class="exp-duties">' + escapeHtml(item.duties).replace(/\n/g,'<br>') + '</div>';
+      }
+      html += '</div>';
+      return html;
+    }).join('');
+  }
+
+  function eduBlock(items){
+    if (!items.length) return '<div class="main-text empty-placeholder">' + t('notFilled') + '</div>';
+    return items.map(function(item){
+      var html = '<div class="exp-item">';
+      if (item.place) html += '<div class="exp-head">' + escapeHtml(item.place) + '</div>';
+      if (item.details) html += '<div class="exp-duties">' + escapeHtml(item.details).replace(/\n/g,'<br>') + '</div>';
+      html += '</div>';
+      return html;
+    }).join('');
+  }
+
+  function courseBlock(items){
+    if (!items.length) return '<div class="main-text empty-placeholder">' + t('notFilled') + '</div>';
+    return items.map(function(item){
+      var html = '<div class="exp-item">';
+      if (item.name) html += '<div class="exp-head">' + escapeHtml(item.name) + '</div>';
+      if (item.details) html += '<div class="exp-duties">' + escapeHtml(item.details).replace(/\n/g,'<br>') + '</div>';
+      html += '</div>';
+      return html;
+    }).join('');
+  }
+
+  function section(title, content){
+    return '<div class="section"><h3>' + title + '</h3>' + content + '</div>';
+  }
+
+  function nameBlock(d){
+    var html = '<div><div class="name">' + escapeHtml(d.fullName) + '</div>';
+    if (d.jobTitle) html += '<div class="job">' + escapeHtml(d.jobTitle) + '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  function buildResumeHtml(){
+    var d = getData();
+    var tplId = currentTemplate;
+
+    if (tplId === 1) {
+      return '<div class="tpl-1">' +
+        '<div class="sidebar">' + photoBlock() +
+          '<div class="side-block"><h4>' + t('secContacts') + '</h4><div class="contacts">' + contactsSimple(d.contacts) + '</div></div>' +
+          '<div class="side-block"><h4>' + t('secPersonal') + '</h4>' + personalBlock(d.personal) + '</div>' +
+          '<div class="side-block"><h4>' + t('secSkills') + '</h4><div class="skills">' + skillsBlock(d.skills) + '</div></div>' +
+        '</div>' +
+        '<div class="main">' +
+          nameBlock(d) +
+          section(t('secExp'), expBlock(d.expItems)) +
+          section(t('secEdu'), eduBlock(d.eduItems)) +
+          section(t('secCourses'), courseBlock(d.courseItems)) +
+          section(t('secQualities'), textBlock(d.qualities)) +
+          section(t('secExtra'), textBlock(d.extra)) +
+        '</div>' +
+      '</div>';
+    }
+
+    if (tplId === 2) {
+      return '<div class="tpl-2">' +
+        '<div class="header">' + photoBlock() + nameBlock(d) + '</div>' +
+        '<div class="contacts">' + contactsSimple(d.contacts) + '</div>' +
+        section(t('secPersonal'), personalBlock(d.personal)) +
+        section(t('secExp'), expBlock(d.expItems)) +
+        section(t('secEdu'), eduBlock(d.eduItems)) +
+        section(t('secCourses'), courseBlock(d.courseItems)) +
+        section(t('secSkills'), '<div class="skills">' + skillsBlock(d.skills) + '</div>') +
+        section(t('secQualities'), textBlock(d.qualities)) +
+        section(t('secExtra'), textBlock(d.extra)) +
+      '</div>';
+    }
+
+    if (tplId === 3) {
+      return '<div class="tpl-3">' +
+        '<div class="header">' + photoBlock() + nameBlock(d) + '</div>' +
+        '<div class="body">' +
+          '<div class="contacts">' + contactsSimple(d.contacts) + '</div>' +
+          section(t('secPersonal'), personalBlock(d.personal)) +
+          section(t('secExp'), expBlock(d.expItems)) +
+          section(t('secEdu'), eduBlock(d.eduItems)) +
+          section(t('secCourses'), courseBlock(d.courseItems)) +
+          section(t('secSkills'), '<div class="skills">' + skillsBlock(d.skills) + '</div>') +
+          section(t('secQualities'), textBlock(d.qualities)) +
+          section(t('secExtra'), textBlock(d.extra)) +
+        '</div>' +
+      '</div>';
+    }
+
+    if (tplId === 4) {
+      return '<div class="tpl-4">' +
+        '<div class="header">' + nameBlock(d) + photoBlock() + '</div>' +
+        '<div class="contacts">' + contactsSimple(d.contacts) + '</div>' +
+        section(t('secPersonal'), personalBlock(d.personal)) +
+        section(t('secExp'), expBlock(d.expItems)) +
+        section(t('secEdu'), eduBlock(d.eduItems)) +
+        section(t('secCourses'), courseBlock(d.courseItems)) +
+        section(t('secSkills'), '<div class="skills">' + skillsBlock(d.skills) + '</div>') +
+        section(t('secQualities'), textBlock(d.qualities)) +
+        section(t('secExtra'), textBlock(d.extra)) +
+      '</div>';
+    }
+
+    if (tplId === 5) {
+      return '<div class="tpl-5">' +
+        '<div class="header">' + photoBlock() + nameBlock(d) + '</div>' +
+        '<div class="contacts">' + contactsSimple(d.contacts) + '</div>' +
+        section(t('secPersonal'), personalBlock(d.personal)) +
+        section(t('secExp'), expBlock(d.expItems)) +
+        section(t('secEdu'), eduBlock(d.eduItems)) +
+        section(t('secCourses'), courseBlock(d.courseItems)) +
+        section(t('secSkills'), '<div class="skills">' + skillsBlock(d.skills) + '</div>') +
+        section(t('secQualities'), textBlock(d.qualities)) +
+        section(t('secExtra'), textBlock(d.extra)) +
+      '</div>';
+    }
+
+    if (tplId === 6) {
+      return '<div class="tpl-6">' +
+        '<div class="header">' + photoBlock() + nameBlock(d) + '</div>' +
+        '<div class="body">' +
+          '<div class="contacts">' + contactsSimple(d.contacts) + '</div>' +
+          section(t('secPersonal'), personalBlock(d.personal)) +
+          section(t('secExp'), expBlock(d.expItems)) +
+          section(t('secEdu'), eduBlock(d.eduItems)) +
+          section(t('secCourses'), courseBlock(d.courseItems)) +
+          section(t('secSkills'), '<div class="skills">' + skillsBlock(d.skills) + '</div>') +
+          section(t('secQualities'), textBlock(d.qualities)) +
+          section(t('secExtra'), textBlock(d.extra)) +
+        '</div>' +
+      '</div>';
+    }
+
+    if (tplId === 7) {
+      return '<div class="tpl-7">' +
+        '<div class="sidebar">' + photoBlock() +
+          '<div class="side-block"><h4>' + t('secContacts') + '</h4><div class="contacts">' + contactsSimple(d.contacts) + '</div></div>' +
+          '<div class="side-block"><h4>' + t('secPersonal') + '</h4>' + personalBlock(d.personal) + '</div>' +
+          '<div class="side-block"><h4>' + t('secSkills') + '</h4><div class="skills">' + skillsBlock(d.skills) + '</div></div>' +
+        '</div>' +
+        '<div class="main">' +
+          nameBlock(d) +
+          section(t('secExp'), expBlock(d.expItems)) +
+          section(t('secEdu'), eduBlock(d.eduItems)) +
+          section(t('secCourses'), courseBlock(d.courseItems)) +
+          section(t('secQualities'), textBlock(d.qualities)) +
+          section(t('secExtra'), textBlock(d.extra)) +
+        '</div>' +
+      '</div>';
+    }
+
+    return '<div class="tpl-8">' +
+      '<div class="header">' + photoBlock() + nameBlock(d) + '</div>' +
+      '<div class="contacts">' + contactsSimple(d.contacts) + '</div>' +
+      section(t('secPersonal'), personalBlock(d.personal)) +
+      section(t('secExp'), expBlock(d.expItems)) +
+      section(t('secEdu'), eduBlock(d.eduItems)) +
+      section(t('secCourses'), courseBlock(d.courseItems)) +
+      section(t('secSkills'), '<div class="skills">' + skillsBlock(d.skills) + '</div>') +
+      section(t('secQualities'), textBlock(d.qualities)) +
+      section(t('secExtra'), textBlock(d.extra)) +
+    '</div>';
+  }
+
+  function updatePreview(){ resumePreview.innerHTML = buildResumeHtml(); }
+
+  function updatePhotoThumb(){
+    if (photoDataUrl) {
+      photoThumb.innerHTML = '<img src="' + photoDataUrl + '" alt="">';
+      removePhotoBtn.disabled = false;
+    } else {
+      photoThumb.innerHTML = '<span class="placeholder-icon">👤</span>';
+      removePhotoBtn.disabled = true;
+    }
+  }
+
+  function renderTemplateButtons(){
+    templateGrid.innerHTML = '';
+    TEMPLATES.forEach(function(tpl){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'template-btn' + (tpl.id === currentTemplate ? ' active' : '');
+      btn.innerHTML = '<div class="swatch">' + tpl.sw.map(function(c){ return '<i style="background:' + c + '"></i>'; }).join('') + '</div>' + tpl.name;
+      btn.addEventListener('click', function(){
+        currentTemplate = tpl.id;
+        currentTemplateName.textContent = tpl.name;
+        renderTemplateButtons();
+        updatePreview();
+      });
+      templateGrid.appendChild(btn);
+    });
+  }
+
+  function handlePhotoFile(file){
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { alert(t('alertImage')); return; }
+    if (file.size > 5 * 1024 * 1024) { alert(t('alertMax')); return; }
+    var reader = new FileReader();
+    reader.onload = function(e){ photoDataUrl = e.target.result; updatePhotoThumb(); updatePreview(); };
+    reader.readAsDataURL(file);
+  }
+
+  choosePhotoBtn.addEventListener('click', function(){ photoInput.click(); });
+  photoInput.addEventListener('change', function(e){ handlePhotoFile(e.target.files[0]); photoInput.value = ''; });
+  removePhotoBtn.addEventListener('click', function(){ photoDataUrl = null; updatePhotoThumb(); updatePreview(); });
+
+  fixedInputs.forEach(function(inp){
+    inp.addEventListener('input', updatePreview);
+    inp.addEventListener('change', updatePreview);
+  });
+
+  downloadBtn.addEventListener('click', function(){
+    updatePreview();
+    setTimeout(function(){ window.print(); }, 100);
+  });
+
+  var clearMap = {
+    experience: function(){ experiences = [{ head:'', duties:'' }]; renderExpCards(); },
+    education: function(){ educations = [{ place:'', details:'' }]; renderEduCards(); },
+    courses: function(){ courses = [{ name:'', details:'' }]; renderCourseCards(); },
+    skills: function(){ skillsInput.value = ''; },
+    qualities: function(){ qualitiesInput.value = ''; },
+    extra: function(){ extraInput.value = ''; }
+  };
+
+  document.querySelectorAll('.btn-clear-block').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-clear');
+      if (clearMap[key]) { clearMap[key](); updatePreview(); }
+    });
+  });
+
+  clearBtn.addEventListener('click', function(){
+    var ok = confirm(t('confirmClear'));
+    if (!ok) return;
+
+    fixedInputs.forEach(function(inp){ inp.value = ''; });
+    experiences = [{ head:'', duties:'' }];
+    educations = [{ place:'', details:'' }];
+    courses = [{ name:'', details:'' }];
+    renderExpCards();
+    renderEduCards();
+    renderCourseCards();
+    photoDataUrl = null;
+    photoInput.value = '';
+    updatePhotoThumb();
+    updatePreview();
+    fullNameInput.focus();
+  });
+
+  function openThanks(){ thanksModal.classList.add('open'); document.body.style.overflow = 'hidden'; }
+  function closeThanks(){ thanksModal.classList.remove('open'); document.body.style.overflow = ''; }
+  openThanksBtn.addEventListener('click', openThanks);
+  closeThanksBtn.addEventListener('click', closeThanks);
+  thanksModal.addEventListener('click', function(e){ if (e.target === thanksModal) closeThanks(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && thanksModal.classList.contains('open')) closeThanks(); });
+
+  document.querySelectorAll('.donate-link').forEach(function(link){
+    link.addEventListener('click', function(e){
+      e.preventDefault();
+      var url = this.getAttribute('data-url') || this.href;
+      var win = null;
+      try { win = window.open(url, '_blank'); } catch (err) { win = null; }
+      if (!win || win.closed || typeof win.closed === 'undefined') window.location.href = url;
+    });
+  });
+
+  // ===== Язык =====
+  function renderLangMenu(){
+    langMenu.innerHTML = '';
+    LANGS.forEach(function(l){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-lang', l.code);
+      if (l.code === currentLang) btn.classList.add('active');
+      btn.innerHTML = '<span class="flag">' + l.flag + '</span><span>' + l.label + '</span>';
+      btn.addEventListener('click', function(){
+        applyLanguage(l.code);
+        langPicker.classList.remove('open');
+      });
+      langMenu.appendChild(btn);
+    });
+  }
+
+  function updateLangButton(){
+    var cur = LANGS.find(function(l){ return l.code === currentLang; }) || LANGS[0];
+    langBtnFlag.textContent = cur.flag;
+    langBtnLabel.textContent = cur.label;
+  }
+
+  function applyLanguage(lang){
+    currentLang = (I18N[lang] ? lang : 'ru');
+    localStorage.setItem('resumeLang', currentLang);
+    document.documentElement.lang = currentLang;
+
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var key = el.getAttribute('data-i18n');
+      if (I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){
+      var key = el.getAttribute('data-i18n-placeholder');
+      if (I18N[currentLang][key]) el.setAttribute('placeholder', I18N[currentLang][key]);
+    });
+    closeThanksBtn.setAttribute('aria-label', t('closeAria'));
+
+    var genderOptions = genderInput.querySelectorAll('option');
+    if (genderOptions.length >= 3) {
+      genderOptions[0].textContent = t('genderPh');
+      genderOptions[1].textContent = t('genderMale');
+      genderOptions[2].textContent = t('genderFemale');
+    }
+
+    updateLangButton();
+    renderLangMenu();
+    renderExpCards();
+    renderEduCards();
+    renderCourseCards();
+    renderTemplateButtons();
+    updatePreview();
+  }
+
+  langBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    langPicker.classList.toggle('open');
+  });
+
+  document.addEventListener('click', function(e){
+    if (!langPicker.contains(e.target)) langPicker.classList.remove('open');
+  });
+
+  // ===== Тема =====
+  function applyTheme(theme){
+    var isDark = theme === 'dark';
+    document.body.classList.toggle('dark', isDark);
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isDark ? '#0b1220' : '#2563eb');
+    themeSwitch.querySelectorAll('button').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-theme') === theme);
+    });
+    localStorage.setItem('resumeTheme', theme);
+  }
+
+  themeSwitch.addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-theme]');
+    if (!btn) return;
+    applyTheme(btn.getAttribute('data-theme'));
+  });
+
+  // ===== Инициализация =====
+  renderExpCards();
+  renderEduCards();
+  renderCourseCards();
+  renderTemplateButtons();
+  updatePhotoThumb();
+  applyTheme(localStorage.getItem('resumeTheme') || 'light');
+  applyLanguage(localStorage.getItem('resumeLang') || 'ru');
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(err){
+        console.log('SW registration failed:', err);
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
